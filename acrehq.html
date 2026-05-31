@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AcreHQ | Digital Asset Wealth Management</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0f172a',
+                        cardbg: '#1e293b',
+                        primary: '#10b981', // Emerald green for money/growth
+                        primaryHover: '#059669',
+                        accent: '#f59e0b', // Amber for premium
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+        
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .live-indicator { animation: pulse-glow 2s infinite; }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideInRight 0.3s ease-out forwards; }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .paywall-overlay {
+            background: linear-gradient(to bottom, rgba(30, 41, 59, 0) 0%, #1e293b 80%);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Article Typography */
+        .article-content h2 { font-size: 1.5rem; font-weight: 700; color: #f8fafc; margin-top: 2rem; margin-bottom: 1rem; }
+        .article-content h3 { font-size: 1.25rem; font-weight: 600; color: #e2e8f0; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        .article-content p { color: #cbd5e1; line-height: 1.8; margin-bottom: 1.25rem; font-size: 1.125rem; }
+        .article-content ul { list-style-type: disc; padding-left: 1.5rem; color: #cbd5e1; margin-bottom: 1.25rem; font-size: 1.125rem;}
+        .article-content li { margin-bottom: 0.5rem; }
+        .article-content strong { color: #f8fafc; font-weight: 600; }
+        .article-content code { background: #0f172a; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: 'Fira Code', monospace; font-size: 0.9em; color: #10b981; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-slate-200">
+
+    <aside class="w-64 bg-cardbg border-r border-slate-700 flex flex-col transition-all duration-300 z-20 hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700">
+            <i class="fa-solid fa-layer-group text-primary text-xl mr-2"></i>
+            <span class="text-xl font-bold tracking-wider text-white">Acre<span class="text-primary font-light">HQ</span></span>
+        </div>
+        
+        <div class="p-4 flex-1 overflow-y-auto">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Core Tools</p>
+            <nav class="space-y-1">
+                <a href="#" onclick="switchTab('dashboard')" class="nav-item flex items-center px-3 py-2.5 rounded-lg bg-slate-800 text-white group transition-colors">
+                    <i class="fa-solid fa-chart-pie w-6 text-slate-400 group-hover:text-primary transition-colors"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                <a href="#" onclick="switchTab('tracker')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors">
+                    <i class="fa-solid fa-list-check w-6 group-hover:text-primary transition-colors"></i>
+                    <span class="font-medium">Portfolio Tracker</span>
+                </a>
+                <a href="#" onclick="switchTab('appraiser')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors">
+                    <i class="fa-solid fa-scale-balanced w-6 group-hover:text-primary transition-colors"></i>
+                    <span class="font-medium">AI Appraiser</span>
+                </a>
+                <a href="#" onclick="switchTab('drops')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors relative">
+                    <i class="fa-solid fa-fire w-6 text-orange-500 group-hover:text-orange-400 transition-colors"></i>
+                    <span class="font-medium">Live Drops</span>
+                    <span class="absolute right-2 top-3 w-2 h-2 rounded-full bg-red-500 live-indicator"></span>
+                </a>
+            </nav>
+
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-8 mb-4">Insights & Learning</p>
+            <nav class="space-y-1">
+                <a href="#" onclick="switchTab('resources')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors">
+                    <i class="fa-solid fa-book-open-reader w-6 group-hover:text-primary transition-colors"></i>
+                    <span class="font-medium">Intelligence Hub</span>
+                </a>
+            </nav>
+
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-8 mb-4">Monetization Engine</p>
+            <nav class="space-y-1">
+                <a href="#" onclick="switchTab('subscription')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors">
+                    <i class="fa-solid fa-crown w-6 text-accent group-hover:text-yellow-300 transition-colors"></i>
+                    <span class="font-medium">Pro Subscription</span>
+                </a>
+                <a href="#" onclick="switchTab('affiliate')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors">
+                    <i class="fa-solid fa-handshake-angle w-6 group-hover:text-primary transition-colors"></i>
+                    <span class="font-medium">Partner Dashboard</span>
+                </a>
+                <a href="#" onclick="switchTab('reseller')" class="nav-item flex items-center px-3 py-2.5 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white group transition-colors relative">
+                    <i class="fa-solid fa-store w-6 text-purple-400 group-hover:text-purple-300 transition-colors"></i>
+                    <span class="font-medium">Dynadot Reseller</span>
+                    <i class="fa-solid fa-lock absolute right-3 text-xs text-accent" title="Premium Feature"></i>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-4 border-t border-slate-700 bg-slate-800/50">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded bg-primary flex items-center justify-center font-bold text-white mr-3 shadow-lg shadow-primary/20">JD</div>
+                <div>
+                    <p class="text-sm font-semibold text-white">John Doe</p>
+                    <p class="text-xs text-slate-400">Free Tier</p>
+                </div>
+            </div>
+            <button onclick="showUpgradeModal()" class="mt-3 w-full bg-gradient-to-r from-accent to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-white text-xs font-bold py-2 rounded shadow-lg transition-all">
+                UPGRADE TO PRO
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full relative">
+        
+        <header class="h-16 bg-cardbg border-b border-slate-700 flex items-center justify-between px-4 md:px-8 shrink-0">
+            <div class="flex items-center md:hidden">
+                <i class="fa-solid fa-layer-group text-primary text-xl mr-2"></i>
+                <span class="text-lg font-bold text-white">Acre<span class="text-primary font-light">HQ</span></span>
+            </div>
+            
+            <div class="hidden md:flex items-center bg-slate-800 rounded-lg px-3 py-1.5 w-96 border border-slate-700 focus-within:border-primary transition-colors">
+                <i class="fa-solid fa-search text-slate-400"></i>
+                <input type="text" placeholder="Quick appraise a domain..." class="bg-transparent border-none outline-none text-sm ml-2 w-full text-white placeholder-slate-500" onkeypress="handleQuickSearch(event)">
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <div class="text-right hidden sm:block mr-2">
+                    <p class="text-xs text-slate-400">GoDaddy Affiliate Clicks</p>
+                    <p class="text-sm font-bold text-primary"><i class="fa-solid fa-arrow-trend-up mr-1"></i> 142 this month</p>
+                </div>
+                <button class="text-slate-400 hover:text-white relative" onclick="showToast('No new notifications')">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-primary rounded-full border-2 border-cardbg"></span>
+                </button>
+            </div>
+        </header>
+
+        <div id="view-dashboard" class="flex-1 overflow-y-auto p-4 md:p-8 view-section">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Portfolio Overview</h1>
+                    <p class="text-sm text-slate-400">Track and manage your high-value digital assets.</p>
+                </div>
+                <button class="bg-primary hover:bg-primaryHover text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-lg shadow-primary/20 flex items-center" onclick="switchTab('tracker')">
+                    <i class="fa-solid fa-plus mr-2"></i> Add Asset
+                </button>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="glass-panel p-5 rounded-xl border-l-4 border-l-primary">
+                    <p class="text-xs text-slate-400 font-medium uppercase mb-1">Est. Portfolio Value</p>
+                    <h2 class="text-2xl font-bold text-white mb-2" id="kpi-value">$245,500</h2>
+                    <p class="text-xs text-green-400"><i class="fa-solid fa-caret-up mr-1"></i>+12.5% vs last month</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-l-4 border-l-accent">
+                    <p class="text-xs text-slate-400 font-medium uppercase mb-1">Tracked Parcels</p>
+                    <h2 class="text-2xl font-bold text-white mb-2" id="kpi-tracked">24</h2>
+                    <p class="text-xs text-slate-500">Across 5 extensions</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-l-4 border-l-blue-500">
+                    <p class="text-xs text-slate-400 font-medium uppercase mb-1">Active Auctions</p>
+                    <h2 class="text-2xl font-bold text-white mb-2">7</h2>
+                    <p class="text-xs text-slate-500">Ending in next 48h</p>
+                </div>
+                <div class="glass-panel p-5 rounded-xl border-l-4 border-l-purple-500 relative overflow-hidden group cursor-pointer" onclick="switchTab('affiliate')">
+                    <div class="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <p class="text-xs text-slate-400 font-medium uppercase mb-1">Affiliate Revenue (MTD)</p>
+                    <h2 class="text-2xl font-bold text-white mb-2">$1,240.50</h2>
+                    <p class="text-xs text-green-400"><i class="fa-solid fa-coins mr-1"></i>From referred buyers</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-panel p-5 rounded-xl">
+                    <h3 class="text-lg font-semibold text-white mb-4">Portfolio Valuation History</h3>
+                    <div class="h-64 relative">
+                        <canvas id="valuationChart"></canvas>
+                        <div class="absolute inset-0 paywall-overlay flex flex-col items-center justify-end pb-8">
+                            <i class="fa-solid fa-lock text-3xl text-accent mb-2"></i>
+                            <p class="text-white font-semibold mb-2">Pro Feature: Historical Trends</p>
+                            <button onclick="showUpgradeModal()" class="bg-accent hover:bg-yellow-500 text-slate-900 px-4 py-1.5 rounded text-sm font-bold shadow">Upgrade to Unlock</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-panel p-5 rounded-xl">
+                    <h3 class="text-lg font-semibold text-white mb-4">TLD Distribution</h3>
+                    <div class="h-64">
+                        <canvas id="tldChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-tracker" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <h1 class="text-2xl font-bold text-white mb-2">Digital Real Estate Portfolio</h1>
+            <p class="text-sm text-slate-400 mb-6">Manage your acquisitions, watchlists, and active negotiations.</p>
+
+            <div class="glass-panel rounded-xl overflow-hidden">
+                <div class="p-4 border-b border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="flex space-x-2">
+                        <input type="text" id="tracker-search" placeholder="Filter assets..." class="bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:border-primary outline-none" onkeyup="filterTracker()">
+                        <select class="bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white outline-none">
+                            <option value="all">All Statuses</option>
+                            <option value="monitoring">Monitoring</option>
+                            <option value="auction">In Auction</option>
+                            <option value="acquired">Acquired</option>
+                        </select>
+                    </div>
+                    <button class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded text-sm transition-colors" onclick="showToast('Exporting to CSV...')">
+                        <i class="fa-solid fa-download mr-1"></i> Export
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="tracker-table">
+                        <thead>
+                            <tr class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+                                <th class="p-4 font-medium">Digital Asset</th>
+                                <th class="p-4 font-medium">Status</th>
+                                <th class="p-4 font-medium">Est. Value</th>
+                                <th class="p-4 font-medium">Current Bid</th>
+                                <th class="p-4 font-medium text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/50" id="tracker-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-appraiser" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-2xl font-bold text-white mb-2 text-center">AI Premium Asset Appraiser</h1>
+                <p class="text-sm text-slate-400 mb-8 text-center">Advanced valuation algorithm using length, dictionary heuristics, and historical aftermarket sales data.</p>
+
+                <div class="glass-panel p-2 rounded-2xl flex items-center shadow-2xl shadow-primary/10 border border-primary/30 mb-8">
+                    <input type="text" id="appraise-input" placeholder="e.g. chinahomes.com, future.ai, crypto.io" class="flex-1 bg-transparent border-none outline-none text-lg text-white px-4 placeholder-slate-600 font-mono" onkeypress="if(event.key === 'Enter') runAppraisal()">
+                    <button onclick="runAppraisal()" class="bg-primary hover:bg-primaryHover text-white px-8 py-4 rounded-xl font-bold text-lg transition-all shadow-lg transform active:scale-95">
+                        Appraise
+                    </button>
+                </div>
+
+                <div id="appraisal-results" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div class="glass-panel p-6 rounded-xl md:col-span-2 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl"></div>
+                            <h2 class="text-3xl font-bold text-white mb-1 tracking-tight font-mono" id="res-domain">example.com</h2>
+                            <div class="flex items-center space-x-2 mb-6">
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-accent/20 text-accent border border-accent/50" id="res-tier">Premium</span>
+                                <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-700 text-slate-300" id="res-length">11 chars</span>
+                            </div>
+                            
+                            <p class="text-slate-400 text-sm mb-1 uppercase tracking-wider">Estimated Market Value</p>
+                            <h3 class="text-5xl font-bold text-primary mb-4" id="res-value">$0</h3>
+                            
+                            <div class="bg-slate-800/80 rounded-lg p-4 border border-slate-700">
+                                <p class="text-sm text-slate-300" id="res-rationale">Analyzing linguistic properties and historical data...</p>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-6 rounded-xl flex flex-col justify-center">
+                            <h4 class="text-sm font-semibold text-slate-400 uppercase mb-4 text-center">Asset Authority Score</h4>
+                            <div class="relative w-32 h-32 mx-auto mb-2">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                    <path class="text-slate-700" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="currentColor" stroke-width="3" fill="none"/>
+                                    <path class="text-blue-500 transition-all duration-1000" id="res-seo-circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="currentColor" stroke-width="3" fill="none"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-3xl font-bold text-white" id="res-seo">0</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-center text-slate-500">Based on keyword memorability and TLD trust.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-xl mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-white">Historical Comparable Sales</h3>
+                            <span class="text-xs bg-slate-700 px-2 py-1 rounded text-slate-300"><i class="fa-solid fa-database mr-1"></i> Aftermarket APIs</span>
+                        </div>
+                        <ul class="space-y-3" id="res-comps">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-900 border border-primary/30 p-6 rounded-xl flex flex-col sm:flex-row items-center justify-between shadow-2xl">
+                        <div id="appraise-cta-text">
+                            <h4 class="text-lg font-bold text-white mb-1">Asset is Available for Acquisition</h4>
+                            <p class="text-sm text-slate-400">Secure this property via our official registrar partner before someone else does.</p>
+                        </div>
+                        <button id="appraise-cta-btn" onclick="simulateAffiliateClick()" class="mt-4 sm:mt-0 bg-primary hover:bg-primaryHover text-white px-6 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all flex items-center whitespace-nowrap">
+                            <i class="fa-solid fa-cart-shopping mr-2"></i> Acquire on GoDaddy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-drops" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-white flex items-center">
+                        Live Drop Feed <span class="ml-3 w-3 h-3 rounded-full bg-red-500 live-indicator inline-block"></span>
+                    </h1>
+                    <p class="text-sm text-slate-400">Real-time feed of expiring premium real estate. Click to snipe.</p>
+                </div>
+                <button onclick="showUpgradeModal()" class="bg-slate-800 hover:bg-slate-700 border border-accent/50 text-accent px-4 py-2 rounded-lg text-sm font-bold transition-colors flex items-center shadow-lg">
+                    <i class="fa-solid fa-bolt mr-2"></i> Enable Auto-Snipe ($49/mo)
+                </button>
+            </div>
+
+            <!-- Promoted Listing -->
+            <div class="mb-6 bg-gradient-to-r from-slate-800 to-slate-800/40 border border-yellow-500/30 rounded-xl p-4 flex items-center justify-between">
+                <div class="flex items-center">
+                    <span class="bg-yellow-500/20 text-yellow-500 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded mr-4 border border-yellow-500/30">Sponsored</span>
+                    <div>
+                        <h4 class="text-lg font-bold text-white font-mono">QuantumAI.com</h4>
+                        <p class="text-xs text-slate-400">Premium Private Seller • Est $150k</p>
+                    </div>
+                </div>
+                <button onclick="simulateEscrow()" class="bg-yellow-600 hover:bg-yellow-500 text-white px-4 py-2 rounded text-sm font-bold shadow transition-colors">
+                    Make Offer via Escrow
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="drops-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <div id="view-resources" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-10 text-center md:text-left">
+                    <h1 class="text-3xl font-bold text-white mb-3">Intelligence Hub</h1>
+                    <p class="text-lg text-slate-400">Market insights, valuation theories, and investment strategies for the modern digital asset manager.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Article 1 -->
+                    <div class="glass-panel border border-slate-700 rounded-xl overflow-hidden hover:border-primary/50 transition-all group cursor-pointer flex flex-col" onclick="openArticle('article-suffix')">
+                        <div class="h-48 bg-gradient-to-br from-slate-800 to-slate-900 border-b border-slate-700 flex items-center justify-center p-6 relative overflow-hidden">
+                            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiMzMzQxNTUiIGZpbGwtb3BhY2l0eT0iMC40Ii8+PC9zdmc+')] opacity-50"></div>
+                            <h3 class="text-2xl font-bold text-white text-center z-10 font-mono tracking-tight group-hover:scale-105 transition-transform duration-500">acre.ai vs acrehq.ai</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <span class="text-xs font-bold text-accent uppercase tracking-wider mb-2">Founder Story</span>
+                            <h3 class="text-xl font-bold text-white mb-3">The $81,850 Suffix: The Meta Journey of Naming AcreHQ</h3>
+                            <p class="text-slate-400 text-sm mb-6 flex-1 line-clamp-3">When you are building a platform to track high-end digital real estate, naming your own company becomes incredibly meta. Here is how we saved $40k per letter.</p>
+                            <span class="text-primary font-semibold text-sm group-hover:text-primaryHover transition-colors flex items-center">Read Article <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- Article 2 -->
+                    <div class="glass-panel border border-slate-700 rounded-xl overflow-hidden hover:border-yellow-500/50 transition-all group cursor-pointer flex flex-col" onclick="openArticle('article-assemblage')">
+                        <div class="h-48 bg-gradient-to-br from-slate-900 to-yellow-900/40 border-b border-slate-700 flex items-center justify-center p-6 relative overflow-hidden">
+                            <i class="fa-solid fa-chess-king text-5xl text-yellow-500/30 absolute -bottom-4 -right-4"></i>
+                            <h3 class="text-3xl font-bold text-white text-center z-10 font-mono tracking-tight group-hover:scale-105 transition-transform duration-500">The Assemblage</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <span class="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-2">Acquisition Strategy</span>
+                            <h3 class="text-xl font-bold text-white mb-3">Digital Assemblage: How to Build a Corporate Moat</h3>
+                            <p class="text-slate-400 text-sm mb-6 flex-1 line-clamp-3">In real estate, it’s called an assemblage. In business, it’s a monopoly. Learn how acquiring contiguous digital properties creates an inescapable brand presence.</p>
+                            <span class="text-yellow-500 font-semibold text-sm group-hover:text-yellow-400 transition-colors flex items-center">Read Article <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Article 3 -->
+                    <div class="glass-panel border border-slate-700 rounded-xl overflow-hidden hover:border-purple-500/50 transition-all group cursor-pointer flex flex-col" onclick="openArticle('article-protection')">
+                        <div class="h-48 bg-gradient-to-br from-slate-800 to-purple-900/40 border-b border-slate-700 flex items-center justify-center p-6 relative overflow-hidden">
+                            <i class="fa-solid fa-shield-halved text-6xl text-purple-500/40 z-0"></i>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col z-10 relative">
+                            <span class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">Corporate Security</span>
+                            <h3 class="text-xl font-bold text-white mb-3">Brand Protection 101: Defensive Registration Strategies</h3>
+                            <p class="text-slate-400 text-sm mb-6 flex-1 line-clamp-3">Stop cyber-squatters before they strike. A comprehensive guide to defensive portfolios, the Trademark Clearinghouse, and securing your corporate perimeter.</p>
+                            <span class="text-purple-400 font-semibold text-sm group-hover:text-purple-300 transition-colors flex items-center">Read Article <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Article 4 -->
+                    <div class="glass-panel border border-slate-700 rounded-xl overflow-hidden hover:border-blue-500/50 transition-all group cursor-pointer flex flex-col" onclick="openArticle('article-futuristic')">
+                        <div class="h-48 bg-gradient-to-br from-slate-900 to-blue-900/40 border-b border-slate-700 flex items-center justify-center p-6 relative overflow-hidden">
+                            <i class="fa-brands fa-ethereum text-5xl text-blue-500/30 absolute -bottom-4 -right-4"></i>
+                            <h3 class="text-3xl font-bold text-white text-center z-10 font-mono tracking-tight group-hover:scale-105 transition-transform duration-500">.ai / .eth / .io</h3>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <span class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Market Trend</span>
+                            <h3 class="text-xl font-bold text-white mb-3">Futuristic Assets: Navigating .AI, Web3, and Next-Gen TLDs</h3>
+                            <p class="text-slate-400 text-sm mb-6 flex-1 line-clamp-3">The dot-com monopoly is fracturing. Understand the explosive growth of AI TLDs and the speculative landscape of decentralized blockchain domains.</p>
+                            <span class="text-blue-400 font-semibold text-sm group-hover:text-blue-300 transition-colors flex items-center">Read Article <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-subscription" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <h1 class="text-3xl font-bold text-white mb-4">Upgrade Your Asset Intelligence</h1>
+                    <p class="text-slate-400 text-lg">Stop losing high-value digital properties to automated bots. Get Pro.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Free Plan -->
+                    <div class="glass-panel p-8 rounded-2xl border border-slate-700 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2">Hobbyist</h3>
+                        <p class="text-4xl font-bold text-white mb-6">$0<span class="text-sm text-slate-500 font-normal">/mo</span></p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-check text-green-500 mr-2"></i> Track up to 50 assets</li>
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-check text-green-500 mr-2"></i> Basic AI Appraisal</li>
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-check text-green-500 mr-2"></i> Standard Live Feed</li>
+                        </ul>
+                        <button class="w-full bg-slate-700 text-white py-3 rounded-lg font-bold cursor-default opacity-50">Current Plan</button>
+                    </div>
+
+                    <!-- Pro Plan -->
+                    <div class="glass-panel p-8 rounded-2xl border-2 border-primary relative flex flex-col transform md:-translate-y-4 shadow-2xl shadow-primary/20 bg-slate-800">
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</div>
+                        <h3 class="text-xl font-bold text-white mb-2">Sniper Pro</h3>
+                        <p class="text-4xl font-bold text-white mb-6">$49<span class="text-sm text-slate-500 font-normal">/mo</span></p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="text-sm text-white font-medium"><i class="fa-solid fa-check text-primary mr-2"></i> Unlimited Portfolio Tracking</li>
+                            <li class="text-sm text-white font-medium"><i class="fa-solid fa-bolt text-accent mr-2"></i> Millisecond Auto-Snipe Bidding</li>
+                            <li class="text-sm text-white font-medium"><i class="fa-solid fa-mobile-screen text-blue-400 mr-2"></i> SMS Drop Alerts</li>
+                            <li class="text-sm text-white font-medium"><i class="fa-solid fa-unlock text-primary mr-2"></i> Unlock Historical Sales Data</li>
+                        </ul>
+                        <button onclick="simulatePurchase('Pro')" class="w-full bg-primary hover:bg-primaryHover text-white py-3 rounded-lg font-bold transition-colors shadow-lg">Upgrade to Pro</button>
+                    </div>
+
+                    <!-- Whale Plan -->
+                    <div class="glass-panel p-8 rounded-2xl border border-slate-700 flex flex-col">
+                        <h3 class="text-xl font-bold text-white mb-2">Syndicate</h3>
+                        <p class="text-4xl font-bold text-white mb-6">$199<span class="text-sm text-slate-500 font-normal">/mo</span></p>
+                        <ul class="space-y-3 mb-8 flex-1">
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-check text-green-500 mr-2"></i> Everything in Pro</li>
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-code text-purple-400 mr-2"></i> Full API Access</li>
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-user-tie text-blue-400 mr-2"></i> Dedicated Escrow Broker</li>
+                            <li class="text-sm text-slate-300"><i class="fa-solid fa-star text-yellow-400 mr-2"></i> 5 Free Sponsored Listings/mo</li>
+                        </ul>
+                        <button onclick="simulatePurchase('Syndicate')" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold transition-colors">Go Syndicate</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-affiliate" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden">
+            <h1 class="text-2xl font-bold text-white mb-2">Partner & Affiliate Dashboard</h1>
+            <p class="text-sm text-slate-400 mb-8">Track your generated revenue from referred buyers to major registrars.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-panel p-6 rounded-xl border border-slate-700">
+                    <h3 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Total Clicks (30d)</h3>
+                    <p class="text-3xl font-bold text-white">4,281</p>
+                    <p class="text-xs text-green-400 mt-2">To GoDaddy, Namecheap, Sedo</p>
+                </div>
+                <div class="glass-panel p-6 rounded-xl border border-slate-700 bg-slate-800/80">
+                    <h3 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Conversions</h3>
+                    <p class="text-3xl font-bold text-white">114</p>
+                    <p class="text-xs text-slate-400 mt-2">2.6% Conversion Rate</p>
+                </div>
+                <div class="glass-panel p-6 rounded-xl border-b-4 border-primary bg-slate-800">
+                    <h3 class="text-sm text-slate-400 uppercase tracking-wider mb-2">Pending Commissions</h3>
+                    <p class="text-3xl font-bold text-primary">$3,420.50</p>
+                    <p class="text-xs text-slate-400 mt-2">Next payout: 15th of month</p>
+                </div>
+            </div>
+
+            <div class="glass-panel p-6 rounded-xl">
+                <h3 class="text-lg font-semibold text-white mb-4">Recent Attributed Sales (Simulation)</h3>
+                <table class="w-full text-left text-sm">
+                    <thead class="text-slate-400 border-b border-slate-700">
+                        <tr>
+                            <th class="pb-2">Asset Acquired</th>
+                            <th class="pb-2">Platform</th>
+                            <th class="pb-2">Sale Price</th>
+                            <th class="pb-2 text-right">Your Commission (10%)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr><td class="py-3 text-white font-mono">crypto-wallet.xyz</td><td class="py-3 text-slate-400">GoDaddy</td><td class="py-3 text-white">$1,200</td><td class="py-3 text-primary font-bold text-right">+$120.00</td></tr>
+                        <tr><td class="py-3 text-white font-mono">aigenerator.io</td><td class="py-3 text-slate-400">Namecheap</td><td class="py-3 text-white">$450</td><td class="py-3 text-primary font-bold text-right">+$45.00</td></tr>
+                        <tr><td class="py-3 text-white font-mono">localplumber.com</td><td class="py-3 text-slate-400">GoDaddy</td><td class="py-3 text-white">$3,000</td><td class="py-3 text-primary font-bold text-right">+$300.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-reseller" class="flex-1 overflow-y-auto p-4 md:p-8 view-section hidden relative">
+            <div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm rounded-xl m-4 md:m-8">
+                <i class="fa-solid fa-store text-5xl text-purple-500 mb-4 drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]"></i>
+                <h2 class="text-2xl font-bold text-white mb-2">Dynadot Reseller Portal</h2>
+                <p class="text-slate-300 mb-6 max-w-md text-center">Unlock wholesale Dynadot pricing, white-label API integrations, and set your own retail margins. Premium feature.</p>
+                <button onclick="showUpgradeModal()" class="bg-gradient-to-r from-accent to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg shadow-accent/20 transition-all">
+                    Upgrade to Syndicate Plan
+                </button>
+            </div>
+
+            <div class="opacity-40 pointer-events-none blur-[2px]">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">White-Label Pricing Tracker</h1>
+                        <p class="text-sm text-slate-400">Manage your Dynadot wholesale rates vs customer retail pricing.</p>
+                    </div>
+                    <div class="bg-slate-800 text-slate-300 px-3 py-1.5 rounded border border-slate-700 text-sm flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span> API Connected
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <div class="glass-panel p-5 rounded-xl border-t-2 border-purple-500">
+                        <p class="text-xs text-slate-400 uppercase mb-1">Wholesale Cost (MTD)</p>
+                        <h2 class="text-2xl font-bold text-white">$4,120</h2>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border-t-2 border-primary">
+                        <p class="text-xs text-slate-400 uppercase mb-1">Retail Revenue (MTD)</p>
+                        <h2 class="text-2xl font-bold text-white">$9,850</h2>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border-t-2 border-accent">
+                        <p class="text-xs text-slate-400 uppercase mb-1">Net Margin</p>
+                        <h2 class="text-2xl font-bold text-white">58.1%</h2>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border-t-2 border-blue-500">
+                        <p class="text-xs text-slate-400 uppercase mb-1">Active Resold Assets</p>
+                        <h2 class="text-2xl font-bold text-white">1,244</h2>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-xl overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/80 text-slate-400">
+                            <tr>
+                                <th class="p-4 font-medium">TLD</th>
+                                <th class="p-4 font-medium">Dynadot Wholesale</th>
+                                <th class="p-4 font-medium">Your Retail Price</th>
+                                <th class="p-4 font-medium">Profit Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700">
+                            <tr><td class="p-4 text-white font-bold">.com</td><td class="p-4 text-slate-300">$10.99</td><td class="p-4 text-white">$19.99</td><td class="p-4 text-green-400">+$9.00</td></tr>
+                            <tr><td class="p-4 text-white font-bold">.io</td><td class="p-4 text-slate-300">$35.00</td><td class="p-4 text-white">$59.99</td><td class="p-4 text-green-400">+$24.99</td></tr>
+                            <tr><td class="p-4 text-white font-bold">.ai</td><td class="p-4 text-slate-300">$75.00</td><td class="p-4 text-white">$120.00</td><td class="p-4 text-green-400">+$45.00</td></tr>
+                            <tr><td class="p-4 text-white font-bold">.xyz</td><td class="p-4 text-slate-300">$2.00</td><td class="p-4 text-white">$14.99</td><td class="p-4 text-green-400">+$12.99</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Article Reader Full-Screen Modal -->
+    <div id="article-modal" class="fixed inset-0 bg-slate-900 z-50 overflow-y-auto hidden opacity-0 transition-opacity duration-300">
+        <div class="max-w-3xl mx-auto px-4 py-12 relative">
+            <button onclick="closeArticle()" class="fixed top-6 right-6 md:absolute md:top-12 md:-right-16 text-slate-400 hover:text-white transition-colors bg-slate-800 md:bg-transparent rounded-full p-3 md:p-0 shadow-lg md:shadow-none z-50">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+            
+            <span id="article-reader-tag" class="text-sm font-bold text-primary uppercase tracking-wider mb-4 block">Category</span>
+            <h1 id="article-reader-title" class="text-4xl md:text-5xl font-bold text-white mb-6 leading-tight">Article Title</h1>
+            
+            <div class="flex items-center space-x-4 mb-10 pb-10 border-b border-slate-700">
+                <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">AHQ</div>
+                <div>
+                    <p class="text-white font-medium">AcreHQ Editorial Team</p>
+                    <p class="text-slate-400 text-sm" id="article-reader-date">May 2026 • 5 min read</p>
+                </div>
+            </div>
+
+            <div id="article-reader-content" class="article-content">
+                <!-- Content injected via JS -->
+            </div>
+
+            <div class="mt-16 pt-8 border-t border-slate-700 text-center">
+                <h3 class="text-2xl font-bold text-white mb-4">Ready to build your digital portfolio?</h3>
+                <button onclick="closeArticle(); switchTab('appraiser');" class="bg-primary hover:bg-primaryHover text-white px-8 py-3 rounded-lg font-bold shadow-lg shadow-primary/20 transition-all">
+                    Launch AI Appraiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pro Upgrade Modal -->
+    <div id="upgrade-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity">
+        <div class="bg-cardbg border border-slate-700 rounded-2xl shadow-2xl max-w-md w-full p-6 transform scale-95 transition-transform" id="upgrade-modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-12 h-12 rounded-full bg-accent/20 flex items-center justify-center text-accent text-2xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button onclick="hideUpgradeModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Unlock Pro Features</h2>
+            <p class="text-slate-400 text-sm mb-6">This feature requires a premium subscription. Join 2,000+ top investors maximizing their digital wealth.</p>
+            
+            <ul class="space-y-3 mb-6">
+                <li class="flex items-center text-sm text-slate-300"><i class="fa-solid fa-check text-primary mr-3"></i> Advanced AI Valuations</li>
+                <li class="flex items-center text-sm text-slate-300"><i class="fa-solid fa-check text-primary mr-3"></i> Automated Snipe Bidding</li>
+                <li class="flex items-center text-sm text-slate-300"><i class="fa-solid fa-check text-primary mr-3"></i> Historical Sales Database</li>
+            </ul>
+
+            <button onclick="switchTab('subscription'); hideUpgradeModal();" class="w-full bg-gradient-to-r from-accent to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-white font-bold py-3 rounded-lg shadow-lg">
+                View Pricing Plans
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // Mock State Data
+        const portfolioData = [
+            { domain: 'metaverse.io', status: 'monitoring', value: 45000, bid: null, timeLeft: '14d' },
+            { domain: 'pay.crypto', status: 'auction', value: 125000, bid: 12000, timeLeft: '2h 14m' },
+            { domain: 'quick.ai', status: 'acquired', value: 65000, bid: null, timeLeft: '-' },
+            { domain: 'local.com', status: 'auction', value: 500000, bid: 85000, timeLeft: '45m' },
+            { domain: 'vrgaming.net', status: 'monitoring', value: 8500, bid: null, timeLeft: '5d' }
+        ];
+
+        const tldData = {
+            labels: ['.com', '.io', '.ai', '.xyz', 'others'],
+            data: [45, 25, 15, 10, 5]
+        };
+
+        const chartColors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#64748b'];
+
+        // Core Functions
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let icon = 'fa-info-circle text-blue-400';
+            let border = 'border-blue-500/30';
+            if(type === 'success') { icon = 'fa-check-circle text-primary'; border = 'border-primary/30'; }
+            if(type === 'warning') { icon = 'fa-exclamation-triangle text-accent'; border = 'border-accent/30'; }
+            if(type === 'money') { icon = 'fa-sack-dollar text-primary'; border = 'border-primary/50 bg-primary/10'; }
+
+            toast.className = `glass-panel px-4 py-3 rounded-lg shadow-lg border ${border} flex items-center toast-enter mb-2 max-w-sm z-50`;
+            toast.innerHTML = `<i class="fa-solid ${icon} mr-3 text-lg"></i> <span class="text-sm font-medium text-white">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-slate-800', 'text-white');
+                el.classList.add('text-slate-400');
+            });
+            if(event && event.currentTarget.classList.contains('nav-item')) {
+                event.currentTarget.classList.remove('text-slate-400');
+                event.currentTarget.classList.add('bg-slate-800', 'text-white');
+            }
+
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            if (tabId === 'dashboard') initCharts();
+            if (tabId === 'tracker') renderTrackerTable();
+            if (tabId === 'drops') startLiveDrops();
+            if (tabId === 'reseller') showToast("Dynadot API Reseller Dashboard is a Premium feature.", "warning");
+        }
+
+        function showUpgradeModal() {
+            const modal = document.getElementById('upgrade-modal');
+            const content = document.getElementById('upgrade-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function hideUpgradeModal() {
+            const modal = document.getElementById('upgrade-modal');
+            const content = document.getElementById('upgrade-modal-content');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function simulateAffiliateClick() {
+            showToast("Redirecting to GoDaddy with Affiliate Tag...", "money");
+        }
+
+        function simulatePurchase(plan) {
+            showToast(`Processing Stripe Checkout for ${plan} Plan...`, "info");
+            setTimeout(() => {
+                showToast(`Success! You are now subscribed to the ${plan} plan.`, "success");
+                hideUpgradeModal();
+            }, 1500);
+        }
+
+        function simulateEscrow() {
+            showToast("Opening secure Escrow.com workflow. (Fee: 2%)", "info");
+        }
+
+        function handleQuickSearch(e) {
+            if (e.key === 'Enter') {
+                const val = e.target.value;
+                if(val) {
+                    switchTab('appraiser');
+                    document.getElementById('appraise-input').value = val;
+                    runAppraisal();
+                    e.target.value = '';
+                }
+            }
+        }
+
+        let valuationChartInstance = null;
+        let tldChartInstance = null;
+
+        function initCharts() {
+            const valCtx = document.getElementById('valuationChart').getContext('2d');
+            if(valuationChartInstance) valuationChartInstance.destroy();
+            
+            valuationChartInstance = new Chart(valCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Portfolio Value ($)',
+                        data: [150000, 165000, 160000, 190000, 210000, 245500],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+
+            const tldCtx = document.getElementById('tldChart').getContext('2d');
+            if(tldChartInstance) tldChartInstance.destroy();
+
+            tldChartInstance = new Chart(tldCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: tldData.labels,
+                    datasets: [{
+                        data: tldData.data,
+                        backgroundColor: chartColors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#f8fafc', padding: 20 } }
+                    }
+                }
+            });
+        }
+
+        function renderTrackerTable(filterText = '') {
+            const tbody = document.getElementById('tracker-body');
+            tbody.innerHTML = '';
+            
+            portfolioData.forEach(item => {
+                if(filterText && !item.domain.toLowerCase().includes(filterText.toLowerCase())) return;
+
+                const statusColors = {
+                    'monitoring': 'bg-slate-700 text-slate-300',
+                    'auction': 'bg-accent/20 text-accent border border-accent/30',
+                    'acquired': 'bg-primary/20 text-primary border border-primary/30'
+                };
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/50 transition-colors group';
+                tr.innerHTML = `
+                    <td class="p-4 font-mono font-medium text-white">${item.domain}</td>
+                    <td class="p-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold uppercase ${statusColors[item.status]}">
+                            ${item.status} ${item.status === 'auction' ? `(${item.timeLeft})` : ''}
+                        </span>
+                    </td>
+                    <td class="p-4 text-slate-300">$${item.value.toLocaleString()}</td>
+                    <td class="p-4 ${item.bid ? 'text-white font-medium' : 'text-slate-500'}">${item.bid ? '$'+item.bid.toLocaleString() : '-'}</td>
+                    <td class="p-4 text-right">
+                        ${item.status === 'auction' ? 
+                            `<button onclick="showUpgradeModal()" class="text-accent hover:text-white text-sm font-bold bg-accent/10 px-3 py-1 rounded transition-colors" title="Pro Feature">Auto-Snipe</button>` : 
+                            `<button class="text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-ellipsis-vertical"></i></button>`
+                        }
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterTracker() {
+            const text = document.getElementById('tracker-search').value;
+            renderTrackerTable(text);
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+        }
+
+        function runAppraisal() {
+            const input = document.getElementById('appraise-input').value.trim().toLowerCase();
+            if(!input || !input.includes('.')) {
+                showToast("Please enter a valid format (e.g. property.com)", "warning");
+                return;
+            }
+
+            document.getElementById('appraisal-results').classList.remove('hidden');
+            document.getElementById('res-domain').innerText = input;
+            document.getElementById('res-value').innerText = "Scraping Aftermarket...";
+            document.getElementById('res-value').classList.add('animate-pulse');
+            document.getElementById('res-rationale').innerText = "Initializing simulated scraper API... checking GoDaddy, Sedo, and Dynadot inventories...";
+            document.getElementById('res-comps').innerHTML = '<li class="text-slate-500 text-sm animate-pulse"><i class="fa-solid fa-spider mr-2"></i>Scraping WHOIS databases...</li>';
+            
+            setTimeout(() => calculateValue(input), 2000);
+        }
+
+        function calculateValue(domain) {
+            if (domain === 'chinahomes.com') {
+                document.getElementById('res-value').classList.remove('animate-pulse');
+                document.getElementById('res-value').innerText = "$125,000"; 
+                document.getElementById('res-length').innerText = "14 characters";
+                document.getElementById('res-tier').innerText = "Ultra-Premium";
+                document.getElementById('res-tier').className = "px-2 py-0.5 rounded text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/50";
+                
+                document.getElementById('res-rationale').innerHTML = "<span class='text-green-400 font-bold'><i class='fa-solid fa-check-circle mr-1'></i> Exact Match Found via Scraper API!</span> This property is currently parked and listed for sale on a premium aftermarket network. High-value Geo-Real Estate keyword.";
+                
+                document.getElementById('res-seo').innerText = "94";
+                document.getElementById('res-seo-circle').setAttribute('stroke-dasharray', `94, 100`);
+                document.getElementById('res-seo-circle').classList.replace('text-blue-500', 'text-primary');
+
+                const ctaBtn = document.getElementById('appraise-cta-btn');
+                const ctaText = document.getElementById('appraise-cta-text');
+                
+                ctaText.innerHTML = `
+                    <h4 class="text-lg font-bold text-white mb-1">Premium Asset Detected</h4>
+                    <p class="text-sm text-slate-400">High-value property mapped to aftermarket. Requires specialized brokerage negotiation.</p>
+                `;
+                ctaBtn.innerHTML = '<i class="fa-solid fa-user-tie mr-2"></i> Request Agent Contact';
+                ctaBtn.onclick = () => showToast("VIP Agent assigned for ChinaHomes.com. We will contact you within 2 hours.", "info");
+                ctaBtn.className = "mt-4 sm:mt-0 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(147,51,234,0.4)] transition-all flex items-center whitespace-nowrap";
+
+                document.getElementById('res-comps').innerHTML = `
+                    <li class="flex justify-between items-center text-sm p-2 rounded bg-slate-800/50 border border-slate-700/50">
+                        <span class="text-slate-300 font-mono">japanhomes.com</span>
+                        <div class="text-right"><span class="font-bold text-white block">$85,000</span><span class="text-xs text-slate-500">2023 via Sedo</span></div>
+                    </li>
+                    <li class="flex justify-between items-center text-sm p-2 rounded bg-slate-800/50 border border-slate-700/50">
+                        <span class="text-slate-300 font-mono">chinarealestate.com</span>
+                        <div class="text-right"><span class="font-bold text-white block">$210,000</span><span class="text-xs text-slate-500">2021 via Private Broker</span></div>
+                    </li>
+                `;
+                return;
+            }
+
+            const parts = domain.split('.');
+            const name = parts[0];
+            const tld = parts.slice(1).join('.');
+            const len = name.length;
+            
+            let baseValue = 1000;
+            let rationale = [];
+
+            if (len <= 3) { baseValue += 150000; rationale.push("Ultra-short length (highly premium)."); }
+            else if (len <= 5) { baseValue += 25000; rationale.push("Short, brandable length."); }
+            else if (len <= 8) { baseValue += 5000; rationale.push("Standard brandable length."); }
+            else { rationale.push("Longer name (lower baseline value)."); }
+
+            let tldMult = 0.1;
+            if (tld === 'com') { tldMult = 1.0; rationale.push(".com commands top market price."); }
+            else if (tld === 'io' || tld === 'ai') { tldMult = 0.6; rationale.push("Trending tech/AI extension."); }
+            else if (tld === 'net' || tld === 'org') { tldMult = 0.3; rationale.push("Legacy alternative extension."); }
+            else if (tld === 'xyz' || tld === 'co') { tldMult = 0.15; rationale.push("Modern startup extension."); }
+            else { rationale.push("Niche or lesser-known extension."); }
+
+            const vowels = name.match(/[aeiou]/g);
+            if(vowels && vowels.length >= len/4 && !name.includes('-') && !/\d/.test(name)) {
+                baseValue *= 1.5;
+                rationale.push("Highly pronounceable / dictionary keywords.");
+            }
+            if(name.includes('-')) { baseValue *= 0.5; rationale.push("Contains hyphens (devalues asset)."); }
+            if(/\d/.test(name) && len > 4) { baseValue *= 0.6; rationale.push("Contains numbers mixed with letters."); }
+
+            const finalValue = Math.floor(baseValue * tldMult);
+            
+            let tier = "Standard";
+            let tierClass = "bg-slate-700 text-slate-300";
+            if (finalValue > 50000) { tier = "Ultra-Premium"; tierClass = "bg-purple-500/20 text-purple-400 border border-purple-500/50"; }
+            else if (finalValue > 10000) { tier = "Elite"; tierClass = "bg-accent/20 text-accent border border-accent/50"; }
+            else if (finalValue > 2000) { tier = "Premium"; tierClass = "bg-primary/20 text-primary border border-primary/50"; }
+
+            const seoScore = Math.min(99, Math.floor((tldMult * 50) + (200/len)));
+
+            document.getElementById('res-value').classList.remove('animate-pulse');
+            document.getElementById('res-value').innerText = formatCurrency(finalValue);
+            document.getElementById('res-length').innerText = `${len} characters`;
+            document.getElementById('res-tier').innerText = tier;
+            document.getElementById('res-tier').className = `px-2 py-0.5 rounded text-xs font-bold ${tierClass}`;
+            document.getElementById('res-rationale').innerText = rationale.join(' ');
+            
+            document.getElementById('res-seo').innerText = seoScore;
+            document.getElementById('res-seo-circle').setAttribute('stroke-dasharray', `${seoScore}, 100`);
+            if(seoScore > 75) document.getElementById('res-seo-circle').classList.replace('text-blue-500', 'text-primary');
+            else if(seoScore < 40) document.getElementById('res-seo-circle').classList.replace('text-blue-500', 'text-red-500');
+
+            const ctaBtn = document.getElementById('appraise-cta-btn');
+            const ctaText = document.getElementById('appraise-cta-text');
+            
+            if (finalValue >= 50000) {
+                ctaText.innerHTML = `<h4 class="text-lg font-bold text-white mb-1">Premium Asset Detected</h4><p class="text-sm text-slate-400">Due to high valuation, this property requires specialized brokerage negotiation.</p>`;
+                ctaBtn.innerHTML = '<i class="fa-solid fa-user-tie mr-2"></i> Request Agent Contact';
+                ctaBtn.onclick = () => showToast("VIP Agent assigned. We will contact you within 2 hours.", "info");
+                ctaBtn.className = "mt-4 sm:mt-0 bg-purple-600 hover:bg-purple-500 text-white px-6 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(147,51,234,0.4)] transition-all flex items-center whitespace-nowrap";
+            } else {
+                ctaText.innerHTML = `<h4 class="text-lg font-bold text-white mb-1">Asset is Available for Acquisition</h4><p class="text-sm text-slate-400">Secure this property at wholesale via Dynadot or Retail Partner.</p>`;
+                ctaBtn.innerHTML = '<i class="fa-solid fa-cart-shopping mr-2"></i> Acquire Asset';
+                ctaBtn.onclick = simulateAffiliateClick;
+                ctaBtn.className = "mt-4 sm:mt-0 bg-primary hover:bg-primaryHover text-white px-6 py-3 rounded-lg font-bold shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all flex items-center whitespace-nowrap";
+            }
+
+            const compsList = document.getElementById('res-comps');
+            compsList.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                const compVal = Math.floor(finalValue * (0.8 + (Math.random() * 0.4)));
+                const year = 2021 + Math.floor(Math.random() * 3);
+                compsList.innerHTML += `
+                    <li class="flex justify-between items-center text-sm p-2 rounded bg-slate-800/50 border border-slate-700/50">
+                        <span class="text-slate-300 font-mono">similar-comp-${i+1}.${tld}</span>
+                        <div class="text-right"><span class="font-bold text-white block">${formatCurrency(compVal)}</span><span class="text-xs text-slate-500">${year} via GoDaddy</span></div>
+                    </li>
+                `;
+            }
+        }
+
+        let liveFeedInterval;
+        const feedWords = ['tech', 'ai', 'crypto', 'meta', 'web', 'app', 'pay', 'cloud', 'data', 'smart'];
+        const feedTlds = ['.com', '.io', '.ai', '.xyz', '.net', '.co'];
+
+        function startLiveDrops() {
+            if(liveFeedInterval) return;
+            const grid = document.getElementById('drops-grid');
+            grid.innerHTML = ''; 
+            for(let i=0; i<6; i++) addLiveDropCard(grid);
+
+            liveFeedInterval = setInterval(() => {
+                if(document.getElementById('view-drops').classList.contains('hidden')) return;
+                addLiveDropCard(grid, true);
+                if(grid.children.length > 12) grid.removeChild(grid.lastChild);
+            }, 5000);
+        }
+
+        function addLiveDropCard(container, animate = false) {
+            const w1 = feedWords[Math.floor(Math.random() * feedWords.length)];
+            const w2 = feedWords[Math.floor(Math.random() * feedWords.length)];
+            const tld = feedTlds[Math.floor(Math.random() * feedTlds.length)];
+            const domain = (Math.random() > 0.5 ? w1+w2 : w1) + tld;
+            
+            let price = Math.random() > 0.8 ? Math.floor(Math.random() * 80000) + 20000 : Math.floor(Math.random() * 500) + 50;
+            const secondsLeft = Math.floor(Math.random() * 60) + 10;
+
+            const card = document.createElement('div');
+            card.className = `glass-panel p-4 rounded-xl border border-slate-700 hover:border-primary/50 transition-all ${animate ? 'animate-[slideInRight_0.3s_ease-out]' : ''}`;
+            
+            let actionHtml = price >= 20000 
+                ? `<button onclick="showToast('Brokerage requested. A senior agent will contact you shortly.', 'info')" class="bg-purple-600 hover:bg-purple-500 text-white text-xs px-3 py-1.5 rounded transition-colors group shadow-[0_0_10px_rgba(147,51,234,0.4)]">Contact Agent <i class="fa-solid fa-user-tie ml-1 opacity-70 group-hover:opacity-100 transition-opacity"></i></button>`
+                : `<button onclick="simulateAffiliateClick()" class="bg-slate-700 hover:bg-primary text-white text-xs px-3 py-1.5 rounded transition-colors group">Snipe <i class="fa-solid fa-arrow-right ml-1 opacity-0 group-hover:opacity-100 transition-opacity"></i></button>`;
+
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="text-lg font-bold text-white font-mono tracking-tight">${domain}</h3>
+                    <span class="bg-red-500/20 text-red-400 text-xs font-bold px-2 py-0.5 rounded animate-pulse">${secondsLeft}s left</span>
+                </div>
+                <div class="flex justify-between items-end mt-4">
+                    <div>
+                        <p class="text-xs text-slate-500 uppercase">Current Bid</p>
+                        <p class="text-xl font-bold ${price >= 20000 ? 'text-purple-400' : 'text-primary'}">$${price.toLocaleString()}</p>
+                    </div>
+                    ${actionHtml}
+                </div>
+            `;
+            
+            if(animate && container.firstChild) {
+                container.insertBefore(card, container.firstChild);
+                showToast(`New drop detected: ${domain}`, 'info');
+            } else {
+                container.appendChild(card);
+            }
+        }
+
+        const articles = {
+            'article-suffix': {
+                tag: 'Founder Story',
+                date: 'May 2026 • 5 min read',
+                title: 'The $81,850 Suffix: The Meta Journey of Naming AcreHQ',
+                content: `
+                    <p>When you are building a platform designed to track, value, and snipe high-end digital real estate, the process of naming your own company becomes incredibly meta. You are forced to play the exact game your software is built to analyze.</p>
+                    <p>Last week, as the architecture for our new digital asset management terminal was coming together, we hit the inevitable wall: <strong>The Name.</strong></p>
+                    <p>We wanted a brand that didn't sound like a cheap webmaster tool. We wanted a name that felt like an institutional wealth management platform. We wanted to move away from words like "domain" or "URL" and focus on the underlying asset class: digital land.</p>
+                    <p>We settled on the root word: <strong>Acre</strong>.</p>
+                    <p>It’s perfect. It implies ownership, foundational value, and real estate. Coupled with the explosive, forward-looking <code>.ai</code> TLD, <code>acre.ai</code> felt like the ultimate brand.</p>
+                    <p>So, I pulled up the registrar, typed it in, and hit search.</p>
+                    <p><strong><code>acre.ai</code> is available.<br>Price: $81,900.</strong></p>
+                    
+                    <h2>The Central Park Penthouse of the Internet</h2>
+                    <p>In physical real estate, you know that pricing is largely dictated by location, scarcity, and the story you can tell about the property. You aren't just buying square footage; you're buying the prestige of the address.</p>
+                    <p>Digital real estate is exactly the same. Why is <code>acre.ai</code> sitting at nearly $82,000? Let's run it through our own valuation logic:</p>
+                    <ul>
+                        <li><strong>Length:</strong> It's a 4-letter word. In the digital world, anything under 5 letters is inherently scarce.</li>
+                        <li><strong>Linguistics:</strong> It is an exact-match dictionary word. No weird spellings, no hyphens.</li>
+                        <li><strong>The TLD:</strong> The <code>.ai</code> extension is currently experiencing a massive gold rush, commanding massive premiums for dictionary terms.</li>
+                    </ul>
+                    <p>To an enterprise AI startup focused on agriculture, prop-tech, or real estate syndication, $81,900 isn't an expense; it's a capitalized asset. It's the digital equivalent of a penthouse overlooking Central Park.</p>
+                    <p>But as the founders of a bootstrapped intelligence terminal, dropping $82k before writing the first line of server code is how you kill a company. We needed leverage. We needed a pivot.</p>
+
+                    <h2>Enter the "HQ" Modifier</h2>
+                    <p>We went back to the drawing board. What is our software actually doing? It's not just a plot of land. It’s a command center. It’s the dashboard where investors manage their entire portfolio of digital acreage.</p>
+                    <p>It is the Headquarters.</p>
+                    <p>I typed our revised idea into the search bar:</p>
+                    <p><strong><code>acrehq.ai</code> is available.<br>Price: $49.99.</strong></p>
+                    <p>Let that sink in. The addition of two letters—H and Q—dropped the price by $81,850.01. <strong>We essentially saved $40,925 per letter.</strong></p>
+
+                    <h2>The Lesson in Digital Asset Management</h2>
+                    <p>This is the exact reason we built AcreHQ. The aftermarket is a landscape of wild inefficiencies, massive premiums, and hidden deals.</p>
+                    <p>Yes, <code>acre.ai</code> is a trophy asset. But <code>acrehq.ai</code> is an operational powerhouse. It tells the user exactly what the platform is: a central desk for your digital wealth. We didn't just save eighty grand; we arguably found a name that better fits the psychology of our users.</p>
+                    <p>In real estate, sometimes the smartest deal isn't buying the most expensive block on the avenue. Sometimes the genius move is buying the prime plot right next to it, saving your capital, and building a better skyscraper.</p>
+                `
+            },
+            'article-assemblage': {
+                tag: 'Acquisition Strategy',
+                date: 'May 2026 • 7 min read',
+                title: 'The Digital Assemblage: How to Build a Corporate Moat',
+                content: `
+                    <p>In the world of commercial real estate development, there is a strategy known as an <strong>assemblage</strong>. A developer quietly purchases several small, adjacent, and seemingly unremarkable plots of land over several years. Individually, these plots hold moderate value. But once combined into one massive, contiguous block, the developer has cornered the market. They now have the footprint to build a skyscraper.</p>
+                    <p>In digital wealth management, we apply the exact same strategy. We call it <strong>The Digital Assemblage</strong>, or the Monopolist’s Package.</p>
+
+                    <h2>What is a Digital Assemblage?</h2>
+                    <p>Owning your primary brand name (e.g., <code>YourBrand.com</code>) is no longer enough. In a highly saturated, AI-driven internet, an assemblage means cornering the market on the *context* surrounding your brand or niche.</p>
+                    <p>If you launch a financial analytics tool called "Yield Tracker," you haven't secured the asset if a competitor can simply launch on <code>YieldTracker.ai</code>, <code>YieldTracking.com</code>, or <code>TrackYield.com</code>.</p>
+                    <p>A true Digital Assemblage requires acquiring a specific set of digital properties to create an inescapable perimeter.</p>
+
+                    <h2>The 4 Pillars of a Digital Assemblage</h2>
+
+                    <h3>1. The Anchor Asset (The Primary Hub)</h3>
+                    <p>This is the Central Park penthouse. The exact-match <code>.com</code>. It is the most expensive piece of the puzzle and where your primary brand lives.</p>
+                    <ul>
+                        <li><strong>Example:</strong> <code>AcmeCapital.com</code></li>
+                    </ul>
+
+                    <h3>2. The Modernization Flanks (The Tech Moat)</h3>
+                    <p>If your Anchor Asset shows authority, your flanking TLDs show innovation and prevent modernization theft. If a competitor grabs your brand on a trending TLD, they siphon the "tech-forward" segment of your audience.</p>
+                    <ul>
+                        <li><strong>Example:</strong> <code>AcmeCapital.ai</code>, <code>Acme.io</code>, <code>Acme.eth</code></li>
+                    </ul>
+
+                    <h3>3. The Action Verbs (The Behavioral Net)</h3>
+                    <p>People don't just search for nouns; they search for actions. Acquiring the verb phrases associated with your industry and forwarding them to your main landing page captures high-intent traffic before they even search for a brand.</p>
+                    <ul>
+                        <li><strong>Example:</strong> <code>InvestWithAcme.com</code>, <code>TrackMyYield.com</code>, <code>SecureMyCapital.com</code></li>
+                    </ul>
+
+                    <h3>4. The Defensive Perimeters (The Anti-Squatter Wall)</h3>
+                    <p>This involves buying up the common misspellings, plurals, and localized versions of your brand to ensure no traffic leaks out of your funnel.</p>
+                    <ul>
+                        <li><strong>Example:</strong> <code>AcmesCapital.com</code>, <code>AcmeCapital.co.uk</code>, <code>AcmeCapital.net</code></li>
+                    </ul>
+
+                    <h2>The Financial Leverage of an Assemblage</h2>
+                    <p>Why deploy capital into domains you aren't actively building on? Because <strong>an assembled portfolio is worth exponentially more than the sum of its parts.</strong></p>
+                    <p>If you go to sell your company, you aren't just selling a brand name. You are selling a complete, monopolistic package. You are handing the acquirer the keys to an impenetrable fortress. In M&A negotiations, presenting a "Full House" portfolio—where no competitor can easily piggyback off your brand recognition—significantly increases enterprise valuation.</p>
+                    
+                    <p><strong>Action Step:</strong> Use AcreHQ's tracking tools to map out the empty plots around your current brand. Identify the missing verbs and flanking TLDs. Begin the assemblage quietly, before your competitors realize you're building a skyscraper.</p>
+                `
+            },
+            'article-futuristic': {
+                tag: 'Market Trend',
+                date: 'May 2026 • 4 min read',
+                title: 'Futuristic Assets: Navigating .AI, Web3, and Next-Gen TLDs',
+                content: `
+                    <p>For two decades, <code>.com</code> was the undisputed king of digital real estate. It was the Fifth Avenue of the internet. If you didn't own the <code>.com</code>, you weren't a real business. Today, that monopoly is fracturing.</p>
+                    <p>The modern digital landscape is highly contextual. A tech startup doesn't need a <code>.com</code> to be taken seriously; in fact, depending on the industry, alternative Top-Level Domains (TLDs) are often preferred by investors and consumers alike.</p>
+                    
+                    <h2>The .AI Gold Rush</h2>
+                    <p>Originally the country code for Anguilla, <code>.ai</code> has been entirely co-opted by the artificial intelligence boom. The valuation of these assets has skyrocketed in tandem with the rise of Large Language Models (LLMs).</p>
+                    <p><strong>Why it matters:</strong> <code>.ai</code> acts as an immediate signaling mechanism. It tells venture capitalists and users exactly what your product does before the page even loads. We are seeing dictionary-word <code>.ai</code> domains selling for mid-to-high six figures in private brokerage deals.</p>
+                    
+                    <h2>Web3 and Decentralized Identity</h2>
+                    <p>Extensions like <code>.eth</code> (Ethereum Name Service) and <code>.sol</code> are fundamentally different from traditional URLs. They aren't just website addresses; they are cryptographic wallets and decentralized identities.</p>
+                    <ul>
+                        <li><strong>Self-Custody:</strong> You hold these assets in a crypto wallet, not with a centralized registrar like GoDaddy.</li>
+                        <li><strong>Utility:</strong> A <code>.eth</code> name can route funds, host a decentralized website (IPFS), and act as a universal login for Web3 applications.</li>
+                    </ul>
+                    <p>While the speculative bubble around Web3 domains has cooled since 2021, the underlying infrastructure value remains incredibly high for future-proofing a brand portfolio.</p>
+
+                    <h2>Investment Strategy for Next-Gen TLDs</h2>
+                    <p>When investing in alternative TLDs, stick to <strong>exact-match dictionary words</strong> or <strong>ultra-short (2-3 letter) acronyms</strong>. The "brandability" rules are much stricter outside of <code>.com</code>. Avoid hyphens and numbers entirely unless they represent a specific, globally recognized product.</p>
+                `
+            },
+            'article-protection': {
+                tag: 'Corporate Security',
+                date: 'May 2026 • 6 min read',
+                title: 'Brand Protection 101: Defensive Registration Strategies',
+                content: `
+                    <p>In digital wealth management, offense gets the glory, but defense protects the balance sheet. For corporate entities and high-net-worth brands, the primary threat isn't failing to acquire a new asset—it's having your existing brand weaponized against you.</p>
+                    
+                    <h2>The Cost of Inaction</h2>
+                    <p>Cybersquatting and typo-squatting cost global corporations billions of dollars annually in lost revenue, legal fees, and reputational damage via phishing attacks. If you own <code>yourbrand.com</code>, but a bad actor registers <code>y0urbrand.com</code> or <code>yourbrand.net</code>, they can intercept customer emails or spin up fraudulent login pages.</p>
+                    
+                    <h2>The Defensive Perimeter: Your Brand Protection Checklist</h2>
+                    <p>To fully secure your digital perimeter, we recommend securing the following "Defensive Bundle" for every major brand initiative:</p>
+                    <ul class="space-y-2 mt-4">
+                        <li><strong>The Holy Trinity:</strong> Own the <code>.com</code> (Global/Primary), <code>.org</code> (Trust), and <code>.net</code> (Legacy).</li>
+                        <li><strong>The Tech Flanks:</strong> Secure the <code>.ai</code> (AI), <code>.io</code> (SaaS/Tech), and <code>.co</code> (Modern alternative).</li>
+                        <li><strong>The Geo-Trust:</strong> Secure your primary operating region TLD (e.g., <code>.us</code>, <code>.ca</code>, <code>.de</code>) to establish local legitimacy.</li>
+                        <li><strong>The Defensive Buffer:</strong> Register common misspellings and <code>.info</code> or <code>.biz</code> variants to prevent them from falling into competitor or spammer hands.</li>
+                        <li><strong>Negative Sentiment Defense:</strong> In sensitive industries, preemptively register <code>[brand]sucks.com</code> and route it to your main domain.</li>
+                    </ul>
+
+                    <h2 class="mt-8">The Trademark Clearinghouse (TMCH)</h2>
+                    <p>For enterprise portfolios, enrolling your trademarks in the TMCH is non-negotiable. This global database provides brand owners with the first right of refusal (Sunrise period) when new generic TLDs are launched, and sends alerts if a third party attempts to register a domain matching your trademark.</p>
+                    
+                    <p class="mt-6 p-4 bg-slate-800 rounded-lg border-l-4 border-primary"><strong>Action Step:</strong> Run a full audit of your brand using AcreHQ's Portfolio Tracker. Identify the top 5 most likely misspellings or alternative TLDs for your primary business and acquire them immediately. Set them to auto-forward to your main URL.</p>
+                `
+            }
+        };
+
+        function openArticle(articleId) {
+            const article = articles[articleId];
+            document.getElementById('article-reader-tag').innerText = article.tag;
+            document.getElementById('article-reader-title').innerText = article.title;
+            document.getElementById('article-reader-date').innerText = article.date;
+            document.getElementById('article-reader-content').innerHTML = article.content;
+            
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 10);
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+
+        function closeArticle() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // Initialize default view
+        window.onload = () => {
+            initCharts();
+        };
+    </script>
+</body>
+</html>
